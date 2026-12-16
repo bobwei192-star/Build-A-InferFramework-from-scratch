@@ -8,6 +8,22 @@
 2. 验证它没骗你：`tests/test_parity.py` 会把输出和 llama2.c 官方测试锁定的"已知正确答案"逐字节比对。
 3. 读懂它：`infer/` 下每个文件的注释都标注了它对应 `run.c` 的哪几行，配合《Build A InferFramework from scratch》这本书（`docs/` 目录）逐个模块拆开看。
 
+## 这本书讲什么
+
+书在 `docs/` 目录，共六章加一个附录，按"一个 token 走完整条流水线"的顺序展开，每章都对应 [Build-A-Large-Language-Model-CN](https://github.com/skindhu/Build-A-Large-Language-Model-CN)（rasbt《Build a Large Language Model (From Scratch)》的中文翻译项目）的相关章节——那本书讲"怎么训练"，这本讲"训练完的权重怎么变成一个能吐字的程序"，两本拼起来正好是完整的闭环：
+
+| 章节 | 讲什么 | 对照原书 |
+|---|---|---|
+| [1.理解推理框架](docs/1.理解推理框架.md) | 推理引擎是什么、全书地图与对齐契约 | 第 1 章 |
+| [2.权重文件](docs/2.权重文件.md) | 权重文件的字节布局：头、正负号开关、占位段 | 第 5.4 节、附录 A |
+| [3.分词器](docs/3.分词器.md) | 文本 ↔ token id：encode 五步、decode、字节兜底 | 第 2.1-2.5 节 |
+| [4.前向计算](docs/4.前向计算.md) | 一次前向全流程：RMSNorm、KV 缓存、RoPE、注意力、SwiGLU | 第 3、4 章 |
+| [5.采样器](docs/5.采样器.md) | temperature、top-p、xorshift64 随机数的逐位复刻 | 第 5.3 节 |
+| [6.生成循环](docs/6.生成循环.md) | generate/chat 循环、结束信号、CLI 参数 | 第 5.1.1、4.7 节 |
+| [附录A.行号对照表](docs/附录A.行号对照表.md) | 全书引用的 run.c 行号 → 位置索引 | — |
+
+书可以直接在本地起一个 docsify 站点读：`cd docs && python -m http.server 8834`，打开 <http://127.0.0.1:8834>。
+
 ## 快速开始
 
 依赖：Python 3.10+、PyTorch（CPU 就够，迷你模型不需要 GPU）、aria2c（只在下载模型时用）。
@@ -30,19 +46,19 @@ python tests/test_parity.py
 
 | 本仓库 | 对应 run.c | 干什么 |
 |---|---|---|
-| `infer/config.py` | L60-160（Config 结构体、read_checkpoint 头部解析） | 读权重文件开头 28 或 256 字节的"配置头"，拿到模型有几层、多宽 |
+| `infer/config.py` | L19-27（Config 结构体）+ L142-162（read_checkpoint 文件头解析） | 读权重文件开头 28 或 256 字节的"配置头"，拿到模型有几层、多宽 |
 | `infer/weights.py` | memory_map_weights（L111-140 一带） | 按固定顺序把大文件切成一个个权重矩阵 |
 | `infer/tokenizer.py` | build_tokenizer / encode / decode（L385-571） | 文本 ↔ token id 的互译，包括"字典里查不到的字符拆成字节"的兜底 |
 | `infer/model.py` | rmsnorm / matmul / forward（L182-362） | 一次前向：embedding → 6 个 Transformer 层 → 分类头 |
 | `infer/sampler.py` | Sampler 全部（L577-714） | 从 logits 里挑下一个 token：贪心 / 多项采样 / top-p |
 | `infer/engine.py` | generate / chat（L729-884） | 生成循环和聊天模板 |
-| `run.py` | main + CLI 解析（L891-947） | 命令行入口，参数和 run.c 一致 |
+| `run.py` | main + CLI 解析（L891-972） | 命令行入口，参数和 run.c 一致 |
 
-行号对应的是 llama2.c 仓库 master 分支（本仓库开发时 clone 的版本，commit 350e04f，2026-12-16）。C 代码在旁边的 `../llama2.c/` 目录里可以对照着读。
+行号对应的是 llama2.c 仓库 master 分支（本仓库开发时 clone 的版本，commit 350e04f，2026-12-16）。想逐行对照 C 代码，clone 一份 [karpathy/llama2.c](https://github.com/karpathy/llama2.c) 放到本仓库旁边即可，书里的附录 A 提供了全部行号的索引。
 
 ## 对齐验证：跑过什么，结果是什么
 
-测试在 2026-12-16 实跑，命令和输出原文如下（`python tests/test_parity.py`）：
+测试最近一次实跑于 2026-12-17，命令和输出原文如下（`python tests/test_parity.py`）：
 
 ```text
 PASS stories260K 贪心 200 步 == test_all.py expected_stdout
@@ -71,6 +87,17 @@ PASS stories260K 采样 120 步 == run.c（种子 42）
 3. 为什么 stories15M 必须配 32000 词表的 tokenizer.bin，配 tok512.bin 会报 "failed read"？（这个报错来自 run.c 的哪一行？）
 4. `infer/model.py` 里 KV 缓存的形状是 `(n_layers, seq_len, kv_dim)`，为什么是 kv_dim 而不是 dim？
 5. 采样时 top-p 的 cutoff 是怎么算出来的？在 `infer/sampler.py` 里找到那一行，并解释 `(1-topp)/(n-1)` 的直觉。
+
+## 致谢与定位
+
+本项目是公益教学项目，不用于任何商业目的。它站在四个优秀项目的肩膀上，向它们的作者致敬：
+
+- [karpathy/llama2.c](https://github.com/karpathy/llama2.c)：Andrei Karpathy 用约 700 行纯 C 实现了 Llama 2 的完整推理，代码清晰、注释诚实（连"这里没仔细测过"都写在注释里），是本项目逐字节对齐的对象与全部机制描述的出处。llama2.c 采用 MIT 协议，本项目与其同协议开源。
+- [skindhu/Build-A-Large-Language-Model-CN](https://github.com/skindhu/Build-A-Large-Language-Model-CN)：rasbt《Build a Large Language Model (From Scratch)》的中文翻译，翻译准确、排版用心。本书每一章开头都给出对应原书章节的链接——"训练侧"看它，"推理侧"看这本。
+- [rasbt/LLMs-from-scratch](https://github.com/rasbt/LLMs-from-scratch)：Sebastian Rasbt 的原作，教学节奏极好，"先机制后代码、每个例子小到能口算"的风格直接影响本书的写法。
+- [MLNLP-World/LLMs-from-scratch-CN](https://github.com/MLNLP-World/LLMs-from-scratch-CN)：另一份高质量中文翻译，术语表的译法为本书中文表述提供了参考。
+
+一句话概括这个项目想做的事：**把 "build an LLM from scratch"（训练）和 "build inference from scratch"（推理）彻底衔接上**——你在原书里训练出的权重，交给这个引擎加载，就能一步步吐出文字；每一步都能在 C 和 Python 两个实现之间逐字节互证。
 
 ## 官方依据
 
