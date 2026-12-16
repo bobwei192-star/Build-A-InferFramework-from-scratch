@@ -1,0 +1,15 @@
+# 模型权重和分词器不进 git（几 MB~几百 MB 的二进制，用 scripts/download_models.sh 拉取）
+models/*.bin
+models/*.pt
+models/tokenizer.bin
+models/*.model
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+
+# 测试和下载的临时产物
+stdout.txt
+err.txt
+*.aria2
