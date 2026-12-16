@@ -1,0 +1,11 @@
+# 贪心、多项采样、top-p 截断、xorshift64 随机流的逐位复刻
+
+> **本章编写中。** 本章计划涵盖：
+
+对应 infer/sampler.py，对照 run.c Sampler L577-714
+
+代码对应：
+
+对应 infer/sampler.py，对照 run.c Sampler L577-714
+
+← 返回 [1.理解推理框架](./1.理解推理框架.md)

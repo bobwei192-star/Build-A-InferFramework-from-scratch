@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 480" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="920" height="480" fill="#ffffff"/>
+
+  <text x="460" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a1a">LLaMA 架构和"标准 GPT"的四处不同</text>
+
+  <!-- 表头 -->
+  <rect x="80" y="70" width="200" height="46" fill="#f4f4f4" stroke="#888" stroke-width="2"/>
+  <text x="180" y="99" text-anchor="middle" font-size="15" font-weight="bold" fill="#333">部件</text>
+
+  <rect x="280" y="70" width="280" height="46" fill="#eceff1" stroke="#888" stroke-width="2"/>
+  <text x="420" y="99" text-anchor="middle" font-size="15" font-weight="bold" fill="#333">原始 GPT 的做法</text>
+
+  <rect x="560" y="70" width="280" height="46" fill="#e8f0fe" stroke="#2a6496" stroke-width="2"/>
+  <text x="700" y="99" text-anchor="middle" font-size="15" font-weight="bold" fill="#2a6496">LLaMA 的做法</text>
+
+  <!-- 行 1 -->
+  <rect x="80" y="116" width="200" height="80" fill="#fafafa" stroke="#bbb"/>
+  <text x="180" y="150" text-anchor="middle" font-size="14" fill="#333">归一化</text>
+  <text x="180" y="172" text-anchor="middle" font-size="12" fill="#777">让数值别爆掉</text>
+
+  <rect x="280" y="116" width="280" height="80" fill="#ffffff" stroke="#bbb"/>
+  <text x="420" y="150" text-anchor="middle" font-size="14" fill="#333">LayerNorm</text>
+  <text x="420" y="172" text-anchor="middle" font-size="12" fill="#777">减均值、除标准差</text>
+
+  <rect x="560" y="116" width="280" height="80" fill="#e8f0fe" stroke="#bbb"/>
+  <text x="700" y="150" text-anchor="middle" font-size="14" fill="#2a6496">RMSNorm</text>
+  <text x="700" y="172" text-anchor="middle" font-size="12" fill="#2a6496">只除"平方平均"，不减均值</text>
+
+  <!-- 行 2 -->
+  <rect x="80" y="196" width="200" height="80" fill="#fafafa" stroke="#bbb"/>
+  <text x="180" y="230" text-anchor="middle" font-size="14" fill="#333">位置信息</text>
+  <text x="180" y="252" text-anchor="middle" font-size="12" fill="#777">"我是第几个词"</text>
+
+  <rect x="280" y="196" width="280" height="80" fill="#ffffff" stroke="#bbb"/>
+  <text x="420" y="230" text-anchor="middle" font-size="14" fill="#333">可训练位置 embedding</text>
+  <text x="420" y="252" text-anchor="middle" font-size="12" fill="#777">每个位置一个学出来的向量</text>
+
+  <rect x="560" y="196" width="280" height="80" fill="#e8f0fe" stroke="#bbb"/>
+  <text x="700" y="230" text-anchor="middle" font-size="14" fill="#2a6496">RoPE 旋转</text>
+  <text x="700" y="252" text-anchor="middle" font-size="12" fill="#2a6496">按位置旋转 q/k 向量，不占参数</text>
+
+  <!-- 行 3 -->
+  <rect x="80" y="276" width="200" height="80" fill="#fafafa" stroke="#bbb"/>
+  <text x="180" y="310" text-anchor="middle" font-size="14" fill="#333">注意力</text>
+  <text x="180" y="332" text-anchor="middle" font-size="12" fill="#777">词与词互相看一眼</text>
+
+  <rect x="280" y="276" width="280" height="80" fill="#ffffff" stroke="#bbb"/>
+  <text x="420" y="310" text-anchor="middle" font-size="14" fill="#333">普通多头注意力</text>
+  <text x="420" y="352" text-anchor="middle" font-size="12" fill="#777">每个头都有自己的一套 k/v</text>
+
+  <rect x="560" y="276" width="280" height="80" fill="#e8f0fe" stroke="#bbb"/>
+  <text x="700" y="310" text-anchor="middle" font-size="14" fill="#2a6496">分组查询注意力（GQA）</text>
+  <text x="700" y="352" text-anchor="middle" font-size="12" fill="#2a6496">多个 q 头共用一套 k/v，省显存</text>
+
+  <!-- 行 4 -->
+  <rect x="80" y="356" width="200" height="80" fill="#fafafa" stroke="#bbb"/>
+  <text x="180" y="390" text-anchor="middle" font-size="14" fill="#333">前馈层激活</text>
+  <text x="180" y="412" text-anchor="middle" font-size="12" fill="#777">"每个词自己想一会儿"</text>
+
+  <rect x="280" y="356" width="280" height="80" fill="#ffffff" stroke="#bbb"/>
+  <text x="420" y="390" text-anchor="middle" font-size="14" fill="#333">MLP：投影放大 → GELU → 压回</text>
+  <text x="420" y="412" text-anchor="middle" font-size="12" fill="#777">两个矩阵</text>
+
+  <rect x="560" y="356" width="280" height="80" fill="#e8f0fe" stroke="#bbb"/>
+  <text x="700" y="390" text-anchor="middle" font-size="14" fill="#2a6496">SwiGLU：两条支路相乘再压回</text>
+  <text x="700" y="412" text-anchor="middle" font-size="12" fill="#2a6496">三个矩阵 w1/w2/w3</text>
+
+  <text x="460" y="464" text-anchor="middle" font-size="12" fill="#888">示意图（教具，每格只讲直觉）。四项差异的逐行代码出处见本书第 4、5 章；架构出处见 LLaMA 论文（arXiv 2302.13971）。</text>
+</svg>

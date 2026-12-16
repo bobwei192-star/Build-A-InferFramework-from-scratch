@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="920" height="520" fill="#ffffff"/>
+  <defs>
+    <marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <text x="460" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a1a">两个交付物：一个权重文件 + 一个引擎</text>
+
+  <!-- 左：权重文件切面 -->
+  <text x="250" y="76" text-anchor="middle" font-size="16" font-weight="bold" fill="#333">权重文件（.bin）</text>
+  <text x="250" y="98" text-anchor="middle" font-size="13" fill="#666">把所有矩阵首尾相接排成一长条</text>
+
+  <rect x="70" y="115" width="360" height="34" fill="#fff3cd" stroke="#c9a227"/>
+  <text x="250" y="137" text-anchor="middle" font-size="13" fill="#6b5b1e">文件头：28 字节（7 个整数）</text>
+
+  <rect x="70" y="149" width="360" height="52" fill="#fce4ec" stroke="#c2185b"/>
+  <text x="250" y="171" text-anchor="middle" font-size="13" fill="#8e2a52">词嵌入矩阵 token_embedding</text>
+  <text x="250" y="189" text-anchor="middle" font-size="12" fill="#8e2a52">词表大小 × 向量维度</text>
+
+  <rect x="70" y="201" width="360" height="56" fill="#e8f0fe" stroke="#2a6496"/>
+  <text x="250" y="222" text-anchor="middle" font-size="13" fill="#2a6496">每层注意力：rms 权重 + q/k/v/o 四个矩阵</text>
+  <text x="250" y="240" text-anchor="middle" font-size="12" fill="#2a6496">按层 0、层 1、层 2……依次排</text>
+
+  <rect x="70" y="257" width="360" height="56" fill="#e8f5e9" stroke="#3d8b3d"/>
+  <text x="250" y="278" text-anchor="middle" font-size="13" fill="#3d8b3d">每层前馈网络：rms 权重 + w1/w2/w3</text>
+  <text x="250" y="296" text-anchor="middle" font-size="12" fill="#3d8b3d">同样按层排</text>
+
+  <rect x="70" y="313" width="360" height="40" fill="#f3e5f5" stroke="#7b1fa2"/>
+  <text x="250" y="338" text-anchor="middle" font-size="13" fill="#7b1fa2">最后的 rms 权重 +（共享时的）输出分类头</text>
+
+  <text x="250" y="378" text-anchor="middle" font-size="12" fill="#888">顺序是约定好的：加载器照这个顺序切。依据 run.c memory_map_weights（L111-140）。</text>
+
+  <!-- 右：引擎模块 -->
+  <text x="670" y="76" text-anchor="middle" font-size="16" font-weight="bold" fill="#333">推理引擎（你写的程序）</text>
+  <text x="670" y="98" text-anchor="middle" font-size="13" fill="#666">四个模块接力，各管一段</text>
+
+  <rect x="490" y="115" width="360" height="70" rx="8" fill="#fff8e1" stroke="#f0ad4e" stroke-width="2"/>
+  <text x="670" y="144" text-anchor="middle" font-size="14" font-weight="bold" fill="#8a6d3b">配置解析 + 权重加载器</text>
+  <text x="670" y="166" text-anchor="middle" font-size="12" fill="#666">读文件头 → 按约定顺序把矩阵切出来</text>
+
+  <rect x="490" y="196" width="360" height="70" rx="8" fill="#fce4ec" stroke="#c2185b" stroke-width="2"/>
+  <text x="670" y="225" text-anchor="middle" font-size="14" font-weight="bold" fill="#8e2a52">分词器</text>
+  <text x="670" y="247" text-anchor="middle" font-size="12" fill="#666">文字 ↔ token id 互译</text>
+
+  <rect x="490" y="277" width="360" height="70" rx="8" fill="#e8f0fe" stroke="#2a6496" stroke-width="2"/>
+  <text x="670" y="306" text-anchor="middle" font-size="14" font-weight="bold" fill="#2a6496">前向计算（Transformer）</text>
+  <text x="670" y="328" text-anchor="middle" font-size="12" fill="#666">矩阵乘 + 归一化 + 注意力 + 残差</text>
+
+  <rect x="490" y="358" width="360" height="70" rx="8" fill="#e8f5e9" stroke="#3d8b3d" stroke-width="2"/>
+  <text x="670" y="387" text-anchor="middle" font-size="14" font-weight="bold" fill="#3d8b3d">采样器 + 生成循环</text>
+  <text x="670" y="409" text-anchor="middle" font-size="12" fill="#666">从 logits 挑下一个 id，循环直到停止</text>
+
+  <!-- 加载箭头 -->
+  <line x1="430" y1="220" x2="490" y2="220" stroke="#555" stroke-width="2.5" marker-end="url(#arr3)"/>
+  <text x="460" y="205" text-anchor="middle" font-size="12" fill="#555">加载</text>
+
+  <text x="460" y="470" text-anchor="middle" font-size="14" fill="#444">文件是"死"的数据，引擎是"活"的程序——推理框架的全部工作就是让两者严丝合缝。</text>
+  <text x="460" y="494" text-anchor="middle" font-size="12" fill="#888">示意图（教具）。四模块对应本仓库 infer/config.py、tokenizer.py、model.py、sampler.py + engine.py。</text>
+</svg>

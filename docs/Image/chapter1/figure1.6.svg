@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="920" height="460" fill="#ffffff"/>
+  <defs>
+    <marker id="arr6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <text x="460" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a1a">本书路线：六个模块，终点是与 run.c 逐字节一致</text>
+
+  <!-- 阶梯：6 级，从左下到右上 -->
+  <!-- 第 1 级 -->
+  <rect x="40" y="330" width="130" height="90" rx="8" fill="#fff8e1" stroke="#f0ad4e" stroke-width="2"/>
+  <text x="105" y="360" text-anchor="middle" font-size="13" font-weight="bold" fill="#8a6d3b">① 配置与权重</text>
+  <text x="105" y="382" text-anchor="middle" font-size="11" fill="#8a6d3b">读文件头</text>
+  <text x="105" y="400" text-anchor="middle" font-size="11" fill="#8a6d3b">按顺序切矩阵</text>
+
+  <!-- 第 2 级 -->
+  <rect x="180" y="290" width="130" height="130" rx="8" fill="#fce4ec" stroke="#c2185b" stroke-width="2"/>
+  <text x="245" y="320" text-anchor="middle" font-size="13" font-weight="bold" fill="#8e2a52">② 分词器</text>
+  <text x="245" y="342" text-anchor="middle" font-size="11" fill="#8e2a52">文字 ↔ id</text>
+  <text x="245" y="360" text-anchor="middle" font-size="11" fill="#8e2a52">字节兜底</text>
+  <text x="245" y="378" text-anchor="middle" font-size="11" fill="#8e2a52">贪心合并</text>
+
+  <!-- 第 3 级 -->
+  <rect x="320" y="250" width="130" height="170" rx="8" fill="#e8f0fe" stroke="#2a6496" stroke-width="2"/>
+  <text x="385" y="280" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a6496">③ 前向计算</text>
+  <text x="385" y="302" text-anchor="middle" font-size="11" fill="#2a6496">embedding</text>
+  <text x="385" y="320" text-anchor="middle" font-size="11" fill="#2a6496">注意力 + RoPE</text>
+  <text x="385" y="338" text-anchor="middle" font-size="11" fill="#2a6496">SwiGLU 前馈</text>
+  <text x="385" y="356" text-anchor="middle" font-size="11" fill="#2a6496">KV 缓存</text>
+  <text x="385" y="374" text-anchor="middle" font-size="11" fill="#2a6496">分类头</text>
+
+  <!-- 第 4 级 -->
+  <rect x="460" y="210" width="130" height="210" rx="8" fill="#ede7f6" stroke="#7b1fa2" stroke-width="2"/>
+  <text x="525" y="240" text-anchor="middle" font-size="13" font-weight="bold" fill="#7b1fa2">④ 采样器</text>
+  <text x="525" y="262" text-anchor="middle" font-size="11" fill="#7b1fa2">贪心 argmax</text>
+  <text x="525" y="280" text-anchor="middle" font-size="11" fill="#7b1fa2">多项采样</text>
+  <text x="525" y="298" text-anchor="middle" font-size="11" fill="#7b1fa2">top-p 截断</text>
+  <text x="525" y="316" text-anchor="middle" font-size="11" fill="#7b1fa2">xorshift64 随机流</text>
+  <text x="525" y="334" text-anchor="middle" font-size="11" fill="#7b1fa2">（和 C 同一个种子</text>
+  <text x="525" y="352" text-anchor="middle" font-size="11" fill="#7b1fa2">吐同一个序列）</text>
+
+  <!-- 第 5 级 -->
+  <rect x="600" y="170" width="130" height="250" rx="8" fill="#e8f5e9" stroke="#3d8b3d" stroke-width="2"/>
+  <text x="665" y="200" text-anchor="middle" font-size="13" font-weight="bold" fill="#3d8b3d">⑤ 生成与聊天</text>
+  <text x="665" y="222" text-anchor="middle" font-size="11" fill="#3d8b3d">生成循环</text>
+  <text x="665" y="240" text-anchor="middle" font-size="11" fill="#3d8b3d">KV 缓存复用</text>
+  <text x="665" y="258" text-anchor="middle" font-size="11" fill="#3d8b3d">BOS 停止条件</text>
+  <text x="665" y="276" text-anchor="middle" font-size="11" fill="#3d8b3d">[INST] 聊天模板</text>
+  <text x="665" y="294" text-anchor="middle" font-size="11" fill="#3d8b3d">多轮对话</text>
+  <text x="665" y="312" text-anchor="middle" font-size="11" fill="#3d8b3d">不安全字节过滤</text>
+
+  <!-- 第 6 级：终点 -->
+  <rect x="740" y="130" width="150" height="290" rx="8" fill="#eaf7ea" stroke="#3d8b3d" stroke-width="3"/>
+  <text x="815" y="162" text-anchor="middle" font-size="14" font-weight="bold" fill="#3d8b3d">⑥ 逐字节验收</text>
+  <text x="815" y="188" text-anchor="middle" font-size="11" fill="#3d8b3d">与 run.c 同权重、</text>
+  <text x="815" y="206" text-anchor="middle" font-size="11" fill="#3d8b3d">同种子，输出 diff 为空</text>
+  <text x="815" y="238" text-anchor="middle" font-size="11" fill="#3d8b3d">test_parity.py：</text>
+  <text x="815" y="256" text-anchor="middle" font-size="11" fill="#3d8b3d">stories260K 200 步 PASS</text>
+  <text x="815" y="274" text-anchor="middle" font-size="11" fill="#3d8b3d">stories15M 256 步 PASS</text>
+  <text x="815" y="292" text-anchor="middle" font-size="11" fill="#3d8b3d">采样 120 步 PASS</text>
+  <text x="815" y="324" text-anchor="middle" font-size="11" fill="#3d8b3d">（2026-12-16 实跑）</text>
+
+  <!-- 阶梯连线 -->
+  <line x1="170" y1="375" x2="180" y2="375" stroke="#555" stroke-width="2" marker-end="url(#arr6)"/>
+  <line x1="310" y1="355" x2="320" y2="355" stroke="#555" stroke-width="2" marker-end="url(#arr6)"/>
+  <line x1="450" y1="335" x2="460" y2="335" stroke="#555" stroke-width="2" marker-end="url(#arr6)"/>
+  <line x1="590" y1="315" x2="600" y2="315" stroke="#555" stroke-width="2" marker-end="url(#arr6)"/>
+  <line x1="730" y1="295" x2="740" y2="295" stroke="#555" stroke-width="2" marker-end="url(#arr6)"/>
+
+  <text x="460" y="436" text-anchor="middle" font-size="14" fill="#444">每一步都对着 run.c 的对应行写，写完立刻对拍——不是"看起来能跑"，而是"和官方实现一字不差"。</text>
+</svg>

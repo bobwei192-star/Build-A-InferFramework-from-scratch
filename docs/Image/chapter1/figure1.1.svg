@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="920" height="430" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <!-- 标题 -->
+  <text x="460" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a1a">模型从训练到被你用上：三段流水线</text>
+
+  <!-- 阶段 1：训练 -->
+  <rect x="40" y="80" width="240" height="240" rx="10" fill="#fdecea" stroke="#d9534f" stroke-width="2"/>
+  <text x="160" y="112" text-anchor="middle" font-size="17" font-weight="bold" fill="#c9302c">① 训练（一次性）</text>
+  <rect x="65" y="135" width="190" height="34" rx="6" fill="#ffffff" stroke="#d9534f"/>
+  <text x="160" y="157" text-anchor="middle" font-size="14" fill="#333">海量文本 + GPU 集群</text>
+  <rect x="65" y="180" width="190" height="34" rx="6" fill="#ffffff" stroke="#d9534f"/>
+  <text x="160" y="202" text-anchor="middle" font-size="14" fill="#333">train.py（llama2.c）</text>
+  <rect x="65" y="225" width="190" height="34" rx="6" fill="#ffffff" stroke="#d9534f"/>
+  <text x="160" y="247" text-anchor="middle" font-size="14" fill="#333">产出：PyTorch 权重 .pt</text>
+  <text x="160" y="296" text-anchor="middle" font-size="13" fill="#8a6d3b">花几小时～几个月</text>
+
+  <!-- 箭头 1 -->
+  <line x1="280" y1="200" x2="330" y2="200" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="305" y="186" text-anchor="middle" font-size="12" fill="#555">导出</text>
+
+  <!-- 阶段 2：导出 -->
+  <rect x="335" y="120" width="210" height="160" rx="10" fill="#fff8e1" stroke="#f0ad4e" stroke-width="2"/>
+  <text x="440" y="152" text-anchor="middle" font-size="17" font-weight="bold" fill="#8a6d3b">② 导出（一次性）</text>
+  <rect x="355" y="172" width="170" height="34" rx="6" fill="#ffffff" stroke="#f0ad4e"/>
+  <text x="440" y="194" text-anchor="middle" font-size="14" fill="#333">export.py（llama2.c）</text>
+  <rect x="355" y="216" width="170" height="44" rx="6" fill="#ffffff" stroke="#f0ad4e"/>
+  <text x="440" y="234" text-anchor="middle" font-size="14" fill="#333">产出：单个 .bin 文件</text>
+  <text x="440" y="252" text-anchor="middle" font-size="12" fill="#666">权重按固定顺序排好</text>
+
+  <!-- 箭头 2 -->
+  <line x1="545" y1="200" x2="595" y2="200" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- 阶段 3：推理 -->
+  <rect x="600" y="80" width="280" height="240" rx="10" fill="#e8f0fe" stroke="#4a90d9" stroke-width="2"/>
+  <text x="740" y="112" text-anchor="middle" font-size="17" font-weight="bold" fill="#2a6496">③ 推理（每次提问都跑）</text>
+  <rect x="625" y="135" width="230" height="34" rx="6" fill="#ffffff" stroke="#4a90d9"/>
+  <text x="740" y="157" text-anchor="middle" font-size="14" fill="#333">本仓库 infer/ + run.py</text>
+  <rect x="625" y="180" width="230" height="34" rx="6" fill="#ffffff" stroke="#4a90d9"/>
+  <text x="740" y="202" text-anchor="middle" font-size="14" fill="#333">对照实现：run.c（llama2.c）</text>
+  <rect x="625" y="225" width="230" height="34" rx="6" fill="#ffffff" stroke="#4a90d9"/>
+  <text x="740" y="247" text-anchor="middle" font-size="14" fill="#333">CPU / 单机 / 无需训练框架</text>
+  <text x="740" y="296" text-anchor="middle" font-size="13" fill="#2a6496">这就是本书要造的引擎</text>
+
+  <!-- 底部注释 -->
+  <text x="460" y="370" text-anchor="middle" font-size="14" fill="#444">训练要一次付清全部成本；推理是你每一次提问时真正在运行的程序。</text>
+  <text x="460" y="396" text-anchor="middle" font-size="12" fill="#888">示意图（教具，帮助理解流水线位置，不是程序结构图）。阶段划分依据 llama2.c README 的 train→export→run 用法。</text>
+</svg>

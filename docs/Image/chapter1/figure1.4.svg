@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 700" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="920" height="700" fill="#ffffff"/>
+  <defs>
+    <marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+    <marker id="arr4r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d9534f"/>
+    </marker>
+  </defs>
+
+  <text x="460" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a1a">一个 Transformer 层内部：数据怎么流</text>
+
+  <!-- 主干：纵向流，中心 x=500 -->
+  <!-- 入口 -->
+  <rect x="430" y="60" width="140" height="44" rx="8" fill="#f4f4f4" stroke="#888" stroke-width="2"/>
+  <text x="500" y="87" text-anchor="middle" font-size="14" fill="#333">向量 x 进入本层</text>
+  <line x1="500" y1="104" x2="500" y2="128" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
+
+  <!-- rmsnorm 1 -->
+  <rect x="420" y="128" width="160" height="44" rx="8" fill="#fff8e1" stroke="#f0ad4e" stroke-width="2"/>
+  <text x="500" y="148" text-anchor="middle" font-size="13" font-weight="bold" fill="#8a6d3b">RMSNorm 归一化</text>
+  <text x="500" y="164" text-anchor="middle" font-size="11" fill="#8a6d3b">把数值拉回正常大小</text>
+  <line x1="500" y1="172" x2="500" y2="196" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
+
+  <!-- q/k/v 三箭头 -->
+  <rect x="330" y="196" width="340" height="110" rx="10" fill="#e8f0fe" stroke="#2a6496" stroke-width="2"/>
+  <text x="500" y="222" text-anchor="middle" font-size="14" font-weight="bold" fill="#2a6496">三份投影</text>
+  <rect x="352" y="238" width="86" height="46" rx="6" fill="#ffffff" stroke="#2a6496"/>
+  <text x="395" y="266" text-anchor="middle" font-size="13" fill="#2a6496">q 询问</text>
+  <rect x="457" y="238" width="86" height="46" rx="6" fill="#ffffff" stroke="#2a6496"/>
+  <text x="500" y="266" text-anchor="middle" font-size="13" fill="#2a6496">k 标签</text>
+  <rect x="562" y="238" width="86" height="46" rx="6" fill="#ffffff" stroke="#2a6496"/>
+  <text x="605" y="266" text-anchor="middle" font-size="13" fill="#2a6496">v 内容</text>
+  <line x1="500" y1="306" x2="500" y2="330" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
+
+  <!-- RoPE + 注意力 -->
+  <rect x="360" y="330" width="280" height="46" rx="8" fill="#ede7f6" stroke="#7b1fa2" stroke-width="2"/>
+  <text x="500" y="350" text-anchor="middle" font-size="13" font-weight="bold" fill="#7b1fa2">RoPE 旋转位置编码</text>
+  <text x="500" y="367" text-anchor="middle" font-size="11" fill="#7b1fa2">给 q、k 旋转：印记"我是第几个位置"</text>
+  <line x1="500" y1="376" x2="500" y2="400" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
+
+  <rect x="340" y="400" width="320" height="60" rx="8" fill="#e8f0fe" stroke="#2a6496" stroke-width="2"/>
+  <text x="500" y="424" text-anchor="middle" font-size="13" font-weight="bold" fill="#2a6496">自注意力（q × 全部历史 k 打分）</text>
+  <text x="500" y="444" text-anchor="middle" font-size="11" fill="#2a6496">k、v 每一步都写入 KV 缓存 ← 右侧绿色</text>
+  <line x1="500" y1="460" x2="500" y2="484" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
+
+  <rect x="420" y="484" width="160" height="44" rx="8" fill="#e8f0fe" stroke="#2a6496" stroke-width="2"/>
+  <text x="500" y="511" text-anchor="middle" font-size="13" fill="#2a6496">wo 矩阵混合多头</text>
+
+  <!-- 汇合点 1 -->
+  <circle cx="500" cy="556" r="6" fill="#d9534f"/>
+  <text x="518" y="548" font-size="13" fill="#d9534f">⊕ 加回 x（残差 1）</text>
+  <line x1="500" y1="528" x2="500" y2="550" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
+
+  <!-- rmsnorm 2 -->
+  <line x1="500" y1="562" x2="500" y2="584" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
+  <rect x="420" y="584" width="160" height="40" rx="8" fill="#fff8e1" stroke="#f0ad4e" stroke-width="2"/>
+  <text x="500" y="609" text-anchor="middle" font-size="13" font-weight="bold" fill="#8a6d3b">RMSNorm 再来一次</text>
+  <line x1="500" y1="624" x2="500" y2="644" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
+
+  <!-- 出口换行说明 -->
+  <rect x="380" y="644" width="240" height="40" rx="8" fill="#e8f5e9" stroke="#3d8b3d" stroke-width="2"/>
+  <text x="500" y="669" text-anchor="middle" font-size="13" font-weight="bold" fill="#3d8b3d">SwiGLU 前馈层 → ⊕（残差 2）→ 下一层</text>
+
+  <!-- KV 缓存侧挂 -->
+  <rect x="740" y="410" width="140" height="60" rx="8" fill="#ffffff" stroke="#3d8b3d" stroke-width="2" stroke-dasharray="6,3"/>
+  <text x="810" y="434" text-anchor="middle" font-size="12" fill="#3d8b3d">KV 缓存</text>
+  <text x="810" y="452" text-anchor="middle" font-size="11" fill="#3d8b3d">历史 k/v 存着复用</text>
+  <line x1="660" y1="432" x2="740" y2="432" stroke="#3d8b3d" stroke-width="2" marker-end="url(#arr4)"/>
+
+  <!-- 残差线：从 x 入口左侧下来到 ⊕1 -->
+  <line x1="430" y1="82" x2="150" y2="82" stroke="#d9534f" stroke-width="2"/>
+  <line x1="150" y1="82" x2="150" y2="556" stroke="#d9534f" stroke-width="2"/>
+  <line x1="150" y1="556" x2="494" y2="556" stroke="#d9534f" stroke-width="2" marker-end="url(#arr4r)"/>
+  <text x="150" y="66" text-anchor="middle" font-size="12" fill="#d9534f">x 原样绕过整段注意力</text>
+
+  <!-- 残差线 2：⊕1 左侧下来到 SwiGLU 前的 ⊕（画到图外说明即可） -->
+  <line x1="255" y1="556" x2="255" y2="664" stroke="#d9534f" stroke-width="2"/>
+  <line x1="255" y1="664" x2="380" y2="664" stroke="#d9534f" stroke-width="2" marker-end="url(#arr4r)"/>
+  <text x="255" y="690" text-anchor="middle" font-size="12" fill="#d9534f">⊕1 的结果也原样绕过前馈层</text>
+
+  <text x="660" y="690" text-anchor="middle" font-size="12" fill="#888">示意图（教具）。执行顺序与 run.c forward（L231-362）一一对应；stories260K 共 5 层、stories15M 共 6 层，本图只画一层。</text>
+</svg>

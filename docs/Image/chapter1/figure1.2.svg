@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="920" height="460" fill="#ffffff"/>
+  <defs>
+    <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <text x="460" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a1a">推理引擎的 Generating 循环：一次只吐一个 token</text>
+
+  <!-- 输入 -->
+  <rect x="40" y="80" width="190" height="120" rx="10" fill="#f4f4f4" stroke="#888" stroke-width="2"/>
+  <text x="135" y="112" text-anchor="middle" font-size="16" font-weight="bold" fill="#333">输入提示词</text>
+  <rect x="58" y="128" width="154" height="30" rx="5" fill="#ffffff" stroke="#aaa"/>
+  <text x="135" y="149" text-anchor="middle" font-size="13" fill="#555">"Once upon a"</text>
+  <text x="135" y="182" text-anchor="middle" font-size="12" fill="#888">被切成分词 id 序列</text>
+
+  <!-- 引擎大框 -->
+  <rect x="300" y="60" width="330" height="300" rx="14" fill="#e8f0fe" stroke="#4a90d9" stroke-width="2.5"/>
+  <text x="465" y="92" text-anchor="middle" font-size="17" font-weight="bold" fill="#2a6496">推理引擎（本书逐模块实现）</text>
+
+  <rect x="325" y="112" width="280" height="42" rx="6" fill="#ffffff" stroke="#4a90d9"/>
+  <text x="465" y="139" text-anchor="middle" font-size="14" fill="#333">① 查 embedding：id → 向量</text>
+
+  <rect x="325" y="166" width="280" height="42" rx="6" fill="#ffffff" stroke="#4a90d9"/>
+  <text x="465" y="193" text-anchor="middle" font-size="14" fill="#333">② L 个 Transformer 层依次变换</text>
+
+  <rect x="325" y="220" width="280" height="42" rx="6" fill="#ffffff" stroke="#4a90d9"/>
+  <text x="465" y="247" text-anchor="middle" font-size="14" fill="#333">③ 分类头：向量 → 全词表得分 logits</text>
+
+  <rect x="325" y="274" width="280" height="42" rx="6" fill="#ffffff" stroke="#4a90d9"/>
+  <text x="465" y="301" text-anchor="middle" font-size="14" fill="#333">④ 采样：从得分里挑 1 个 id</text>
+
+  <text x="465" y="342" text-anchor="middle" font-size="12" fill="#666">每层把 k/v 存进缓存，供后续位置复用</text>
+
+  <!-- 循环箭头 -->
+  <path d="M 630 295 H 700 Q 716 295 716 280 V 140 Q 716 125 700 125 H 610" fill="none" stroke="#5cb85c" stroke-width="2.5" marker-end="url(#arr2)"/>
+  <text x="742" y="212" text-anchor="middle" font-size="13" fill="#3d8b3d">新 id 追加进序列</text>
+  <text x="742" y="232" text-anchor="middle" font-size="13" fill="#3d8b3d">再来一遍</text>
+
+  <!-- 输出 -->
+  <rect x="40" y="270" width="190" height="90" rx="10" fill="#eaf7ea" stroke="#5cb85c" stroke-width="2"/>
+  <text x="135" y="302" text-anchor="middle" font-size="16" font-weight="bold" fill="#3d8b3d">输出文本</text>
+  <text x="135" y="330" text-anchor="middle" font-size="13" fill="#444">token 一个个接出来，</text>
+  <text x="135" y="348" text-anchor="middle" font-size="13" fill="#444">边生成边打印给你看</text>
+
+  <!-- 环形示意 -->
+  <text x="460" y="405" text-anchor="middle" font-size="14" fill="#444">生成 200 个 token = 引擎盒子整个跑 200 遍；一次前向永远只求"下一个" token。</text>
+  <text x="460" y="430" text-anchor="middle" font-size="12" fill="#888">示意图（教具）。①→④ 的逐步实现对应 run.c 的 forward（L231-362）与 generate 循环（L729-783）。</text>
+</svg>
