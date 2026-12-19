@@ -77,7 +77,7 @@ def generate_greedy(checkpoint, tokenizer_path, vocab_size, steps):
             break
         out.append(tok.decode_bytes(out[-1] if out else 1, token))
     # 口径与 test_all.py 一致：run.c 生成循环后会 printf("\n")（run.c L774），
-    # karpathy 在断言前把这个"纯美观换行"剥掉（test_all.py L62 注释）。
+    # karpathy 在断言前把这个"纯美观换行"剥掉（test_all.py L57-58 注释）。
     # 本函数返回不含收尾换行的 token 文本。
     return b"".join(out)
 

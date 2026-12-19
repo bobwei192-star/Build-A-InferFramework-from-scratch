@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 600" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="920" height="600" fill="#ffffff"/>
+  <defs>
+    <marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <text x="460" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a1a">encode 流水线："Hello world" 如何变成 7 个整数</text>
+  <text x="460" y="56" text-anchor="middle" font-size="13" fill="#666">tok512 词表 · 逐步实测（2026-12-17），数字可自行复现</text>
+
+  <!-- 左：五个步骤 -->
+  <rect x="40" y="86" width="180" height="56" rx="8" fill="#fff8e1" stroke="#f0ad4e" stroke-width="2"/>
+  <text x="130" y="110" text-anchor="middle" font-size="14" font-weight="bold" fill="#8a6d3b">① 加 BOS</text>
+  <text x="130" y="130" text-anchor="middle" font-size="12" fill="#666">文档固定以 id=1 开头</text>
+
+  <rect x="40" y="158" width="180" height="56" rx="8" fill="#fce4ec" stroke="#c2185b" stroke-width="2"/>
+  <text x="130" y="182" text-anchor="middle" font-size="14" font-weight="bold" fill="#8e2a52">② 加 dummy prefix</text>
+  <text x="130" y="202" text-anchor="middle" font-size="12" fill="#666">非空文本先补一个空格 token</text>
+
+  <rect x="40" y="230" width="180" height="72" rx="8" fill="#e8f0fe" stroke="#2a6496" stroke-width="2"/>
+  <text x="130" y="254" text-anchor="middle" font-size="14" font-weight="bold" fill="#2a6496">③ 逐码点查词表</text>
+  <text x="130" y="274" text-anchor="middle" font-size="12" fill="#666">查不到的字 → 每个字节</text>
+  <text x="130" y="292" text-anchor="middle" font-size="12" fill="#666">转成 &lt;0xXX&gt; token（值 +3）</text>
+
+  <rect x="40" y="318" width="180" height="72" rx="8" fill="#e8f5e9" stroke="#3d8b3d" stroke-width="2"/>
+  <text x="130" y="342" text-anchor="middle" font-size="14" font-weight="bold" fill="#3d8b3d">④ 贪心合并</text>
+  <text x="130" y="362" text-anchor="middle" font-size="12" fill="#666">每轮选"合并后得分最高"</text>
+  <text x="130" y="380" text-anchor="middle" font-size="12" fill="#666">的相邻对，直到无可合并</text>
+
+  <rect x="40" y="406" width="180" height="56" rx="8" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2"/>
+  <text x="130" y="430" text-anchor="middle" font-size="14" font-weight="bold" fill="#7b1fa2">⑤ 输出 token id</text>
+  <text x="130" y="450" text-anchor="middle" font-size="12" fill="#666">交给引擎的就是这串整数</text>
+
+  <!-- 竖向箭头 -->
+  <line x1="130" y1="142" x2="130" y2="156" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
+  <line x1="130" y1="214" x2="130" y2="228" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
+  <line x1="130" y1="302" x2="130" y2="316" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
+  <line x1="130" y1="390" x2="130" y2="404" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
+
+  <!-- 右：每步的数据 -->
+  <text x="260" y="110" font-size="13" fill="#333">[1]</text>
+
+  <text x="260" y="182" font-size="13" fill="#333">[1, ' ']　（空格的 id = 410）</text>
+
+  <text x="260" y="252" font-size="13" fill="#333">13 个片段：</text>
+  <text x="260" y="272" font-size="12.5" fill="#555">1(BOS), ' ', H, e, l, l, o, ' ', w, o, r, l, d</text>
+  <text x="260" y="292" font-size="12" fill="#888">对应 id：410, 440, 411, 421, 421, 414, 410, 424, 414, 420, 421, 418</text>
+
+  <text x="260" y="340" font-size="12.5" fill="#3d8b3d">第1轮 ' '+'w' → ' w'（得分 -4.0）</text>
+  <text x="260" y="358" font-size="12.5" fill="#3d8b3d">第2轮 'o'+'r' → 'or'（-45.0）　第3轮 'l'+'l' → 'll'（-47.0）</text>
+  <text x="260" y="376" font-size="12.5" fill="#3d8b3d">第4轮 ' '+'H' → ' H'（-61.0）　第5轮 'l'+'d' → 'ld'（-82.0）</text>
+  <text x="260" y="394" font-size="12.5" fill="#3d8b3d">第6轮 ' H'+'e' → ' He'（-87.0）→ 没有可合并的对，停</text>
+
+  <rect x="250" y="416" width="630" height="40" rx="6" fill="#f3e5f5" stroke="#7b1fa2"/>
+  <text x="265" y="441" font-size="14" font-weight="bold" fill="#7b1fa2">[1, 346, 306, 414, 263, 304, 341]  =  BOS + ' He' 'll' 'o' ' w' 'or' 'ld'</text>
+
+  <!-- 兜底说明 -->
+  <rect x="250" y="486" width="630" height="62" rx="6" fill="#eceff1" stroke="#78909c" stroke-dasharray="4 3"/>
+  <text x="265" y="510" font-size="12.5" fill="#546e7a">兜底路径实测：'😀' 不在词表 → UTF-8 字节 F0 9F 98 80 逐个 +3</text>
+  <text x="265" y="532" font-size="12.5" fill="#546e7a">→ [410, 243, 162, 155, 131]，后 4 个 token 的片段长这样：&lt;0xF0&gt;&lt;0x9F&gt;&lt;0x98&gt;&lt;0x80&gt;</text>
+
+  <text x="460" y="580" text-anchor="middle" font-size="12" fill="#888">示意图（教具）。步骤与 run.c encode（L452-571）一一对应；合并得分与 id 均为本机实测。得分是训练时学到的，推理时只查不改。</text>
+</svg>

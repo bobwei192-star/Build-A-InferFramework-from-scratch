@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 660" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="920" height="660" fill="#ffffff"/>
+  <defs>
+    <marker id="arr7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <text x="460" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a1a">两个生成循环：generate 与 chat</text>
+  <text x="460" y="56" text-anchor="middle" font-size="13" fill="#666">左：run.c generate（L729-783）　右：run.c chat（L802-884）</text>
+
+  <!-- 左：generate -->
+  <text x="250" y="86" text-anchor="middle" font-size="16" font-weight="bold" fill="#2a6496">generate：一条流水线到底</text>
+  <rect x="60" y="100" width="380" height="40" rx="6" fill="#fff3cd" stroke="#c9a227"/>
+  <text x="250" y="125" text-anchor="middle" font-size="13" fill="#6b5b1e">encode(prompt, bos=True) → prompt_tokens（空 prompt = 只有 BOS）</text>
+
+  <rect x="60" y="154" width="380" height="56" rx="6" fill="#e8f0fe" stroke="#2a6496"/>
+  <text x="250" y="176" text-anchor="middle" font-size="13" fill="#2a6496">循环：forward(token, pos) → logits</text>
+  <text x="250" y="196" text-anchor="middle" font-size="12" fill="#666">token 从 prompt_tokens[0] 起步</text>
+
+  <polygon points="250,240 380,272 250,304 120,272" fill="#fff8e1" stroke="#f0ad4e" stroke-width="2"/>
+  <text x="250" y="268" text-anchor="middle" font-size="12.5" fill="#8a6d3b">pos 还在 prompt 里？</text>
+  <text x="250" y="288" text-anchor="middle" font-size="12" fill="#8a6d3b">（pos &lt; len-1）</text>
+
+  <line x1="120" y1="272" x2="40" y2="272" stroke="#555" stroke-width="2"/>
+  <line x1="40" y1="272" x2="40" y2="318" stroke="#555" stroke-width="2" marker-end="url(#arr7)"/>
+  <line x1="40" y1="318" x2="60" y2="318" stroke="#555" stroke-width="2"/>
+  <rect x="60" y="318" width="120" height="40" rx="6" fill="#fce4ec" stroke="#c2185b"/>
+  <text x="120" y="342" text-anchor="middle" font-size="12.5" fill="#8e2a52">是 → 强制吃</text>
+  <text x="120" y="352" text-anchor="middle" font-size="12.5" fill="#8e2a52">prompt[pos+1]</text>
+  <text x="250" y="256" text-anchor="middle" font-size="11" fill="#888">（不采样）</text>
+
+  <line x1="380" y1="272" x2="420" y2="272" stroke="#555" stroke-width="2"/>
+  <line x1="420" y1="272" x2="420" y2="318" stroke="#555" stroke-width="2" marker-end="url(#arr7)"/>
+  <line x1="420" y1="318" x2="380" y2="318" stroke="#555" stroke-width="2"/>
+  <rect x="200" y="318" width="180" height="40" rx="6" fill="#e8f5e9" stroke="#3d8b3d"/>
+  <text x="290" y="334" text-anchor="middle" font-size="12.5" fill="#3d8b3d">否 → sample(logits)</text>
+  <text x="290" y="350" text-anchor="middle" font-size="12" fill="#666">（第 5 章的机器）</text>
+
+  <line x1="290" y1="358" x2="290" y2="374" stroke="#555" stroke-width="2" marker-end="url(#arr7)"/>
+  <line x1="120" y1="358" x2="120" y2="374" stroke="#555" stroke-width="2" marker-end="url(#arr7)"/>
+  <polygon points="290,398 410,424 290,450 170,424" fill="#fff8e1" stroke="#f0ad4e" stroke-width="2"/>
+  <text x="290" y="430" text-anchor="middle" font-size="12.5" fill="#8a6d3b">next == 1（BOS）？</text>
+
+  <line x1="410" y1="424" x2="450" y2="424" stroke="#555" stroke-width="2"/>
+  <line x1="450" y1="424" x2="450" y2="470" stroke="#555" stroke-width="2" marker-end="url(#arr7)"/>
+  <line x1="450" y1="470" x2="410" y2="470" stroke="#555" stroke-width="2"/>
+  <rect x="240" y="470" width="170" height="34" rx="6" fill="#eceff1" stroke="#78909c"/>
+  <text x="325" y="492" text-anchor="middle" font-size="12.5" fill="#546e7a">是 → break（序列结束）</text>
+
+  <line x1="170" y1="424" x2="130" y2="424" stroke="#555" stroke-width="2"/>
+  <line x1="130" y1="424" x2="130" y2="470" stroke="#555" stroke-width="2" marker-end="url(#arr7)"/>
+  <line x1="130" y1="470" x2="170" y2="470" stroke="#555" stroke-width="2"/>
+  <rect x="60" y="470" width="110" height="34" rx="6" fill="#e8f0fe" stroke="#2a6496"/>
+  <text x="115" y="492" text-anchor="middle" font-size="12.5" fill="#2a6496">否 → 打印 piece</text>
+
+  <rect x="60" y="520" width="380" height="56" rx="6" fill="#f3e5f5" stroke="#7b1fa2"/>
+  <text x="250" y="542" text-anchor="middle" font-size="12.5" fill="#7b1fa2">步数用尽 → printf("\n")（L774）</text>
+  <text x="250" y="562" text-anchor="middle" font-size="12" fill="#7b1fa2">stderr 报 achieved tok/s（计时从第二步起）</text>
+
+  <!-- 右：chat -->
+  <text x="670" y="86" text-anchor="middle" font-size="16" font-weight="bold" fill="#3d8b3d">chat：回合制状态机</text>
+  <rect x="490" y="100" width="360" height="56" rx="6" fill="#e8f5e9" stroke="#3d8b3d"/>
+  <text x="670" y="122" text-anchor="middle" font-size="13" fill="#3d8b3d">user_turn：读（可选）system prompt + user prompt</text>
+  <text x="670" y="142" text-anchor="middle" font-size="12" fill="#666">渲染成 [INST] … [/INST] 模板 → encode → "Assistant: "</text>
+
+  <rect x="490" y="170" width="360" height="56" rx="6" fill="#e8f0fe" stroke="#2a6496"/>
+  <text x="670" y="192" text-anchor="middle" font-size="13" fill="#2a6496">assistant 阶段：同一套 forward → sample</text>
+  <text x="670" y="212" text-anchor="middle" font-size="12" fill="#666">prompt 期间强制吃 token，不打印</text>
+
+  <polygon points="670,258 790,290 670,322 550,290" fill="#fff8e1" stroke="#f0ad4e" stroke-width="2"/>
+  <text x="670" y="296" text-anchor="middle" font-size="12.5" fill="#8a6d3b">next == 2（EOS）？</text>
+
+  <line x1="790" y1="290" x2="850" y2="290" stroke="#555" stroke-width="2"/>
+  <line x1="850" y1="290" x2="850" y2="360" stroke="#555" stroke-width="2" marker-end="url(#arr7)"/>
+  <line x1="850" y1="360" x2="850" y2="396" stroke="#555" stroke-width="2" marker-end="url(#arr7)"/>
+  <line x1="850" y1="396" x2="850" y2="396" stroke="#555" stroke-width="2"/>
+  <rect x="540" y="360" width="260" height="36" rx="6" fill="#fce4ec" stroke="#c2185b"/>
+  <text x="670" y="383" text-anchor="middle" font-size="12.5" fill="#8e2a52">是 → 换行，交还用户（user_turn=1）</text>
+
+  <line x1="550" y1="290" x2="510" y2="290" stroke="#555" stroke-width="2"/>
+  <line x1="510" y1="290" x2="510" y2="410" stroke="#555" stroke-width="2" marker-end="url(#arr7)"/>
+  <rect x="540" y="410" width="260" height="36" rx="6" fill="#e8f0fe" stroke="#2a6496"/>
+  <text x="670" y="433" text-anchor="middle" font-size="12.5" fill="#2a6496">否 → 打印 piece，继续生成</text>
+
+  <rect x="490" y="470" width="360" height="70" rx="6" fill="#eceff1" stroke="#78909c" stroke-dasharray="4 3"/>
+  <text x="670" y="494" text-anchor="middle" font-size="12.5" fill="#546e7a">边界：pos 从不归零——KV 缓存保留全程对话，</text>
+  <text x="670" y="514" text-anchor="middle" font-size="12.5" fill="#546e7a">后一轮能"看到"前一轮；seq_len 用尽即停</text>
+  <text x="670" y="534" text-anchor="middle" font-size="12.5" fill="#546e7a">（karpathy 注释自评：proof of concept atm，L800）</text>
+
+  <text x="460" y="596" text-anchor="middle" font-size="13" fill="#444">实测对拍：两个引擎 chat 模式（-i "Once upon a time" -t 0 -n 40）输出完全一致</text>
+  <text x="460" y="634" text-anchor="middle" font-size="12" fill="#888">示意图（教具）。流程与 run.c generate/chat 原文一一对应；分支注释取自源码。</text>
+</svg>

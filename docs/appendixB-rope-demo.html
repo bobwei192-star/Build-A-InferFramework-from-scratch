@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>附录B · RoPE 旋转动画</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+:root {
+  --surface: #F7F7F8; --surface-muted: #EFEFF2; --text: #171717; --text-muted: #52525B;
+  --border: rgba(23,23,23,0.12);
+  --brand: #0FDC78; --brand-soft: #E5FFF2; --brand-text: #004D26;
+  --chart-series-1: #02743B; --chart-series-2: #85FABF; --chart-series-3: #0FDC78; --chart-series-4: #80C1FF;
+  --radius: 8px; --radius-card: 12px;
+  --spacer-8: 8px; --spacer-12: 12px; --spacer-16: 16px; --spacer-20: 20px; --spacer-24: 24px;
+  --font-sans: "SF Pro Text","PingFang SC",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono: "JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --weight-regular: 400; --weight-medium: 500; --weight-strong: 600;
+  --text-caption: 12px/18px; --text-body: 14px/20px; --text-title: 16px/24px; --text-code: 13px/20px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: var(--spacer-24); background: #FFFFFF; color: var(--text); font: var(--weight-regular) var(--text-body) var(--font-sans); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: var(--spacer-20); max-width: 860px; margin: 0 auto var(--spacer-24); }
+h1 { font: var(--weight-medium) var(--text-title) var(--font-sans); margin: 0 0 var(--spacer-8); }
+p.note { color: var(--text-muted); font: var(--weight-regular) var(--text-caption) var(--font-sans); margin: 0 0 var(--spacer-16); }
+.controls { display: flex; flex-wrap: wrap; gap: var(--spacer-16) var(--spacer-24); align-items: center; margin-bottom: var(--spacer-12); }
+.ctl { display: flex; align-items: center; gap: var(--spacer-8); font: var(--weight-medium) var(--text-caption) var(--font-sans); color: var(--text-muted); }
+.ctl b { font: var(--weight-strong) var(--text-code) var(--font-mono); color: var(--text); min-width: 1.2em; }
+.ctl input[type=range] { accent-color: var(--brand); width: 160px; }
+svg { width: 100%; height: auto; display: block; }
+.readout { font: var(--weight-medium) var(--text-code) var(--font-mono); fill: var(--text); }
+.caption { fill: var(--text-muted); font: var(--weight-regular) var(--text-caption) var(--font-sans); }
+.chip { fill: var(--surface-muted); }
+.t-ring { fill: none; stroke: var(--border); stroke-width: 1.5; }
+.t-tick { stroke: var(--border); stroke-width: 1.5; }
+.t-label { fill: var(--text); font: var(--weight-medium) var(--text-caption) var(--font-sans); }
+@media (prefers-reduced-motion: no-preference) { .hand { transition: transform 120ms ease-out; } }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>RoPE：把"第几个词"变成"转多少角度"</h1>
+  <p class="note">拖动滑块改变词 A / 词 B 的位置，观察指针怎么转、点积怎么随"距离差"变化。第 0 对频率最高（像秒针），第 3 对频率最低（像年针）。</p>
+  <div class="controls">
+    <label class="ctl">词A位置 <input id="posA" type="range" min="0" max="10" step="1" value="5"> <b id="valA">5</b></label>
+    <label class="ctl">词B位置 <input id="posB" type="range" min="0" max="10" step="1" value="2"> <b id="valB">2</b></label>
+  </div>
+  <svg viewBox="0 0 720 500" role="img" aria-label="RoPE 旋转动画">
+    <circle class="t-ring" cx="165" cy="155" r="100"/>
+    <g class="t-tick">
+      <line x1="165" y1="55" x2="165" y2="67"/><line x1="165" y1="243" x2="165" y2="255"/>
+      <line x1="65" y1="155" x2="77" y2="155"/><line x1="253" y1="155" x2="265" y2="155"/>
+      <line x1="94.3" y1="84.3" x2="102.8" y2="92.8"/><line x1="227.2" y1="217.2" x2="235.7" y2="225.7"/>
+      <line x1="235.7" y1="84.3" x2="227.2" y2="92.8"/><line x1="94.3" y1="225.7" x2="102.8" y2="217.2"/>
+    </g>
+    <g id="handK" class="hand"><line x1="165" y1="155" x2="165" y2="72" stroke="var(--chart-series-4)" stroke-width="4" stroke-linecap="round"/><circle cx="165" cy="72" r="6" fill="var(--chart-series-4)"/></g>
+    <g id="handQ" class="hand"><line x1="165" y1="155" x2="165" y2="70" stroke="var(--brand)" stroke-width="5" stroke-linecap="round"/><circle cx="165" cy="70" r="7" fill="var(--brand)"/></g>
+    <circle cx="165" cy="155" r="5" fill="var(--text-muted)"/>
+    <text class="t-label" x="165" y="30" text-anchor="middle">第 0 对指针（频率 1）</text>
+    <text class="caption" x="165" y="292" text-anchor="middle">绿=词A的 q，蓝=词B的 k，各自按位置转</text>
+
+    <rect class="chip" x="320" y="55" width="372" height="196" rx="12"/>
+    <text class="t-label" x="344" y="86">点积自动带上"距离差"</text>
+    <text class="caption" x="344" y="112">距离差 Δ = 词A位置 − 词B位置</text>
+    <text class="readout" x="344" y="142">Δ = <tspan id="outDelta">3</tspan></text>
+    <text class="readout" x="344" y="170">第0对点积 = cos(Δ×1) = <tspan id="outDot0">-0.990</tspan></text>
+    <text class="readout" x="344" y="198">第3对点积 = cos(Δ×0.001) = <tspan id="outDot3">+1.000</tspan></text>
+    <text class="caption" x="344" y="226">高频对转得快：距离一远点积就翻面；</text>
+    <text class="caption" x="344" y="243">低频对转得慢：远距离时仍给出稳定信号</text>
+
+    <text class="t-label" x="360" y="330" text-anchor="middle">同一个位置（词A），4 对指针的速度不同</text>
+    <g><circle class="t-ring" cx="110" cy="392" r="52"/><g id="hand0" class="hand"><line x1="110" y1="392" x2="110" y2="350" stroke="var(--chart-series-1)" stroke-width="4" stroke-linecap="round"/></g><circle cx="110" cy="392" r="4" fill="var(--text-muted)"/></g>
+    <g><circle class="t-ring" cx="270" cy="392" r="52"/><g id="hand1" class="hand"><line x1="270" y1="392" x2="270" y2="350" stroke="var(--chart-series-2)" stroke-width="4" stroke-linecap="round"/></g><circle cx="270" cy="392" r="4" fill="var(--text-muted)"/></g>
+    <g><circle class="t-ring" cx="430" cy="392" r="52"/><g id="hand2" class="hand"><line x1="430" y1="392" x2="430" y2="350" stroke="var(--chart-series-3)" stroke-width="4" stroke-linecap="round"/></g><circle cx="430" cy="392" r="4" fill="var(--text-muted)"/></g>
+    <g><circle class="t-ring" cx="590" cy="392" r="52"/><g id="hand3" class="hand"><line x1="590" y1="392" x2="590" y2="350" stroke="var(--chart-series-4)" stroke-width="4" stroke-linecap="round"/></g><circle cx="590" cy="392" r="4" fill="var(--text-muted)"/></g>
+    <text class="t-label" x="110" y="466" text-anchor="middle">频率 1 · 秒针</text>
+    <text class="t-label" x="270" y="466" text-anchor="middle">频率 0.1 · 分针</text>
+    <text class="t-label" x="430" y="466" text-anchor="middle">频率 0.01 · 时针</text>
+    <text class="t-label" x="590" y="466" text-anchor="middle">频率 0.001 · 年针</text>
+    <text class="caption" x="360" y="490" text-anchor="middle">第 j 对频率 = 10000^(−2j/8)：位置每 +1，转角加一份频率（类比：像钟表的针）</text>
+  </svg>
+</div>
+
+<div class="card">
+  <h1>复算脚本（所有数字可自己跑一遍）</h1>
+  <p class="note">下面的数字不是背出来的，是用这个脚本算出来的：</p>
+  <pre style="font: var(--weight-regular) var(--text-code) var(--font-mono); background: var(--surface-muted); border-radius: var(--radius); padding: var(--spacer-12); overflow-x:auto;">
+import math
+head_size = 8                      # stories260K：dim=64，8 个头，每头 8 维
+for j in range(4):
+    freq = 10000 ** (-2*j/8)       # run.c L267 的频率公式
+    print(f"pair {j}: freq={freq}  pos=1 转角={math.degrees(freq):.2f}°  pos=5 转角={math.degrees(5*freq):.2f}°")
+# 单位向量 (1,0) 转 1 rad：
+print(1*math.cos(1), 1*math.sin(1))            # -> 0.5403 0.8415
+# 位置 2 的 q 与位置 1 的 k（同频率 1，同为单位向量）点积 = cos(2-1)：
+print(math.cos(2)*math.cos(1)+math.sin(2)*math.sin(1))  # -> 0.5403 = cos(1)
+  </pre>
+  <p class="note">边界：点积 = cos(角度差) 只在向量长度为 1 时严格成立；真实模型里 q、k 是学出来的向量，点积还要乘上长度（|q||k|·cosΔ）。这里的钟面演示是教学简化。</p>
+</div>
+
+<script>
+(function(){
+  var F=[1,0.1,0.01,0.001],DEG=180/Math.PI;
+  var el=function(id){return document.getElementById(id)};
+  function render(){
+    var a=+el('posA').value,b=+el('posB').value,d=a-b;
+    el('valA').textContent=a;el('valB').textContent=b;
+    el('handQ').setAttribute('transform','rotate('+(a*F[0]*DEG)+' 165 155)');
+    el('handK').setAttribute('transform','rotate('+(b*F[0]*DEG)+' 165 155)');
+    el('outDelta').textContent=d;
+    var c0=Math.cos(d*F[0]),c3=Math.cos(d*F[3]);
+    el('outDot0').textContent=(c0>=0?'+':'')+c0.toFixed(3);
+    el('outDot3').textContent=(c3>=0?'+':'')+c3.toFixed(3);
+    for(var j=0;j<4;j++){el('hand'+j).setAttribute('transform','rotate('+(a*F[j]*DEG)+' '+(110+160*j)+' 392)');}
+  }
+  el('posA').addEventListener('input',render);
+  el('posB').addEventListener('input',render);
+  render();
+})();
+</script>
+</body>
+</html>

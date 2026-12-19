@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 640" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="920" height="640" fill="#ffffff"/>
+  <defs>
+    <marker id="arr6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <text x="460" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a1a">采样器：从 512 个分数到 1 个 token</text>
+  <text x="460" y="56" text-anchor="middle" font-size="13" fill="#666">stories260K 实测（2026-12-17），全部数字可复现</text>
+
+  <!-- logits 输入 -->
+  <rect x="60" y="78" width="800" height="42" rx="6" fill="#f3e5f5" stroke="#7b1fa2"/>
+  <text x="460" y="104" text-anchor="middle" font-size="14" fill="#7b1fa2">输入 logits（512 个分数）：403→17.02，385→15.41，410→13.11，其余 509 个更小</text>
+
+  <!-- 分叉一：temperature -->
+  <polygon points="360,150 460,186 360,222 260,186" fill="#fff8e1" stroke="#f0ad4e" stroke-width="2"/>
+  <text x="360" y="192" text-anchor="middle" font-size="13" fill="#8a6d3b">temperature = 0 ?</text>
+
+  <line x1="460" y1="186" x2="560" y2="186" stroke="#555" stroke-width="2" marker-end="url(#arr6)"/>
+  <text x="510" y="176" text-anchor="middle" font-size="12" fill="#555">是 → 贪心</text>
+  <rect x="560" y="164" width="300" height="44" rx="6" fill="#e8f0fe" stroke="#2a6496" stroke-width="2"/>
+  <text x="710" y="184" text-anchor="middle" font-size="13.5" fill="#2a6496">argmax：直接挑分数最大的</text>
+  <text x="710" y="200" text-anchor="middle" font-size="12" fill="#2a6496">结果：token 403（确定性，可复现）</text>
+
+  <line x1="360" y1="222" x2="360" y2="256" stroke="#555" stroke-width="2" marker-end="url(#arr6)"/>
+  <text x="345" y="246" font-size="12" fill="#555">否</text>
+
+  <!-- softmax -->
+  <rect x="120" y="256" width="480" height="42" rx="6" fill="#e8f0fe" stroke="#2a6496"/>
+  <text x="360" y="274" text-anchor="middle" font-size="13" fill="#2a6496">logits ÷ temperature → softmax → 概率分布（和为 1）</text>
+  <text x="360" y="292" text-anchor="middle" font-size="12" fill="#666">t=1.0：p(403)=78.4%，p(385)=15.6%，p(410)=1.6%，最小概率 1e-11</text>
+
+  <!-- 分叉二：topp -->
+  <line x1="360" y1="298" x2="360" y2="330" stroke="#555" stroke-width="2" marker-end="url(#arr6)"/>
+  <polygon points="360,330 480,368 360,406 240,368" fill="#fff8e1" stroke="#f0ad4e" stroke-width="2"/>
+  <text x="360" y="364" text-anchor="middle" font-size="12.5" fill="#8a6d3b">topp 在 (0,1) ？</text>
+
+  <line x1="480" y1="368" x2="600" y2="368" stroke="#555" stroke-width="2" marker-end="url(#arr6)"/>
+  <text x="540" y="358" text-anchor="middle" font-size="12" fill="#555">否</text>
+  <rect x="600" y="346" width="260" height="44" rx="6" fill="#e8f5e9" stroke="#3d8b3d"/>
+  <text x="730" y="366" text-anchor="middle" font-size="13" fill="#3d8b3d">sample_mult：全分布</text>
+  <text x="730" y="382" text-anchor="middle" font-size="12" fill="#3d8b3d">512 个格子都参与</text>
+
+  <line x1="360" y1="406" x2="360" y2="440" stroke="#555" stroke-width="2" marker-end="url(#arr6)"/>
+  <text x="345" y="430" font-size="12" fill="#555">是</text>
+
+  <!-- topp 三步 -->
+  <rect x="120" y="440" width="480" height="34" rx="6" fill="#e8f5e9" stroke="#3d8b3d"/>
+  <text x="360" y="462" text-anchor="middle" font-size="12.5" fill="#3d8b3d">① 粗筛：p ≥ cutoff=(1-0.9)/511=0.00019569 → 剩 23 个候选</text>
+  <rect x="120" y="482" width="480" height="34" rx="6" fill="#e8f5e9" stroke="#3d8b3d"/>
+  <text x="360" y="504" text-anchor="middle" font-size="12.5" fill="#3d8b3d">② 降序排序后累加，首次超过 0.9 处截断 → nucleus = 前 2 个（403+385=93.9%）</text>
+  <rect x="120" y="524" width="480" height="34" rx="6" fill="#e8f5e9" stroke="#3d8b3d"/>
+  <text x="360" y="546" text-anchor="middle" font-size="12.5" fill="#3d8b3d">③ 抛硬币落进 nucleus 的 CDF（r = coin × 0.939）</text>
+
+  <!-- 硬币与结果 -->
+  <line x1="600" y1="390" x2="600" y2="576" stroke="#555" stroke-width="2"/>
+  <line x1="360" y1="558" x2="360" y2="576" stroke="#555" stroke-width="2"/>
+  <line x1="360" y1="576" x2="560" y2="576" stroke="#555" stroke-width="2" marker-end="url(#arr6)"/>
+  <rect x="560" y="554" width="300" height="44" rx="6" fill="#fffde7" stroke="#c9a227" stroke-width="2"/>
+  <text x="710" y="574" text-anchor="middle" font-size="13.5" fill="#6b5b1e">coin = 0.33908522（xorshift64, 种子 42）</text>
+  <text x="710" y="590" text-anchor="middle" font-size="12" fill="#6b5b1e">落进 cdf[403]=0.9759 这格 → token 403</text>
+
+  <text x="460" y="626" text-anchor="middle" font-size="12" fill="#888">示意图（教具）。流程与 run.c sample（L691-714）一一对应；数字为实测。同一种子下两个引擎掷出同一串硬币。</text>
+</svg>

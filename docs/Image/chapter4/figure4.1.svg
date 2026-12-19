@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 700" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="920" height="700" fill="#ffffff"/>
+  <defs>
+    <marker id="arr5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
+    </marker>
+  </defs>
+
+  <text x="460" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a1a">forward(token, pos) 的完整数据流</text>
+  <text x="460" y="56" text-anchor="middle" font-size="13" fill="#666">以 stories260K 为例（dim=64, 5 层, 8 个 q 头, 4 个 kv 头），图中数字全部实测</text>
+
+  <!-- 输入 -->
+  <rect x="60" y="74" width="800" height="40" rx="6" fill="#fff3cd" stroke="#c9a227"/>
+  <text x="460" y="99" text-anchor="middle" font-size="14" fill="#6b5b1e">输入：token id = 403，位置 pos = 1（pos 同时决定 RoPE 角度与 KV 缓存槽位）</text>
+
+  <rect x="60" y="128" width="800" height="38" rx="6" fill="#fce4ec" stroke="#c2185b"/>
+  <text x="460" y="152" text-anchor="middle" font-size="13" fill="#8e2a52">查词嵌入表第 403 行 → x = 64 个数（run.c L244-246）</text>
+
+  <!-- 层循环大框 -->
+  <rect x="40" y="180" width="840" height="400" rx="10" fill="none" stroke="#999" stroke-dasharray="6 4"/>
+  <text x="460" y="204" text-anchor="middle" font-size="14" font-weight="bold" fill="#444">Transformer 层 ×5（l = 0,1,2,3,4，以下每层都做这一遍）</text>
+
+  <!-- 注意力段 -->
+  <rect x="60" y="218" width="380" height="34" rx="6" fill="#e8f0fe" stroke="#2a6496"/>
+  <text x="250" y="240" text-anchor="middle" font-size="13" fill="#2a6496">RMSNorm（注意力前）→ 归一化后的 xb</text>
+
+  <rect x="60" y="262" width="120" height="34" rx="6" fill="#e8f0fe" stroke="#2a6496"/>
+  <text x="120" y="284" text-anchor="middle" font-size="13" fill="#2a6496">q = xb@Wq.T</text>
+  <rect x="192" y="262" width="120" height="34" rx="6" fill="#e8f0fe" stroke="#2a6496"/>
+  <text x="252" y="284" text-anchor="middle" font-size="13" fill="#2a6496">k = xb@Wk.T</text>
+  <rect x="324" y="262" width="116" height="34" rx="6" fill="#e8f0fe" stroke="#2a6496"/>
+  <text x="382" y="284" text-anchor="middle" font-size="13" fill="#2a6496">v = xb@Wv.T</text>
+  <text x="120" y="308" text-anchor="middle" font-size="11" fill="#888">64 维</text>
+  <text x="252" y="308" text-anchor="middle" font-size="11" fill="#888">32 维</text>
+  <text x="382" y="308" text-anchor="middle" font-size="11" fill="#888">32 维</text>
+
+  <!-- KV 缓存条 -->
+  <text x="470" y="230" font-size="12" fill="#333">KV 缓存（每层一份）：512 个槽位 × 32 维</text>
+  <rect x="470" y="238" width="60" height="26" fill="#a5d6a7" stroke="#3d8b3d"/>
+  <text x="500" y="256" text-anchor="middle" font-size="11" fill="#1b5e20">pos0</text>
+  <rect x="530" y="238" width="60" height="26" fill="#ffcc80" stroke="#e65100"/>
+  <text x="560" y="256" text-anchor="middle" font-size="11" fill="#e65100">pos1★</text>
+  <rect x="590" y="238" width="250" height="26" fill="#eceff1" stroke="#90a4ae" stroke-dasharray="3 2"/>
+  <text x="715" y="256" text-anchor="middle" font-size="11" fill="#78909c">pos2 … pos511（空）</text>
+  <text x="470" y="282" font-size="11.5" fill="#666">k、v 直接写进 pos1 槽位；注意力只读 pos0~pos1</text>
+  <text x="470" y="300" font-size="11.5" fill="#666">实测缓存大小：640 KB（权重文件的 62%）</text>
+
+  <!-- RoPE + 注意力 -->
+  <rect x="60" y="322" width="380" height="34" rx="6" fill="#fff8e1" stroke="#f0ad4e"/>
+  <text x="250" y="344" text-anchor="middle" font-size="13" fill="#8a6d3b">RoPE：q、k 按位置旋转（角度 = pos × 频率表）</text>
+
+  <rect x="60" y="366" width="380" height="50" rx="6" fill="#e8f0fe" stroke="#2a6496"/>
+  <text x="250" y="388" text-anchor="middle" font-size="13" fill="#2a6496">注意力：8 个 q 头，各算分数 q·k/√8 → softmax → 加权求和</text>
+  <text x="250" y="406" text-anchor="middle" font-size="11.5" fill="#666">GQA：q 头 0,1→kv 头 0；q 头 2,3→kv 头 1……（8 头共享 4 kv）</text>
+
+  <rect x="60" y="426" width="380" height="34" rx="6" fill="#e8f0fe" stroke="#2a6496"/>
+  <text x="250" y="448" text-anchor="middle" font-size="13" fill="#2a6496">输出投影 wo + 残差相加（x = x + wo后的结果）</text>
+
+  <!-- 前馈段 -->
+  <rect x="470" y="322" width="380" height="34" rx="6" fill="#e8f5e9" stroke="#3d8b3d"/>
+  <text x="660" y="344" text-anchor="middle" font-size="13" fill="#3d8b3d">RMSNorm（前馈前）</text>
+  <rect x="470" y="366" width="380" height="50" rx="6" fill="#e8f5e9" stroke="#3d8b3d"/>
+  <text x="660" y="388" text-anchor="middle" font-size="13" fill="#3d8b3d">SwiGLU：silu(xb@w1.T) ⊙ (xb@w3.T)，再 @w2.T</text>
+  <text x="660" y="406" text-anchor="middle" font-size="11.5" fill="#666">中间宽度 172（三倍矩阵，见第 1 章 1.6）</text>
+  <rect x="470" y="426" width="380" height="34" rx="6" fill="#e8f5e9" stroke="#3d8b3d"/>
+  <text x="660" y="448" text-anchor="middle" font-size="13" fill="#3d8b3d">残差相加（x = x + 前馈结果）</text>
+
+  <text x="460" y="490" text-anchor="middle" font-size="12" fill="#888">两条残差捷径让 64 维的 x 贯穿整层——层与层之间只通过它传话（run.c L321-327、L350-353）</text>
+  <text x="460" y="514" text-anchor="middle" font-size="12" fill="#888">每层乘加量实测复算：45,312 次 × 5 层 ≈ 23 万，加分类头共 ≈ 26 万次/token</text>
+
+  <!-- 输出 -->
+  <rect x="60" y="596" width="800" height="40" rx="6" fill="#f3e5f5" stroke="#7b1fa2"/>
+  <text x="460" y="621" text-anchor="middle" font-size="13" fill="#7b1fa2">最终 RMSNorm → 分类头（与词嵌入共享，见第 2 章）→ logits：512 个分数</text>
+
+  <rect x="60" y="644" width="800" height="36" rx="6" fill="#fffde7" stroke="#c9a227"/>
+  <text x="460" y="667" text-anchor="middle" font-size="13" fill="#6b5b1e">实测：forward(token=1, pos=0) → top3 = 403(17.02) / 385(15.41) / 410(13.11)，交给采样器（第 5 章）</text>
+</svg>

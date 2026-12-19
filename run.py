@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""run.py —— 命令行入口，参数与 run.c main()（L891-965）一一对应。
+"""run.py —— 命令行入口，参数与 run.c main()（L906-972）一一对应。
 
 用法（与 C 版完全同形）：
     python run.py stories15M.bin -n 256 -i "Once upon a time"
