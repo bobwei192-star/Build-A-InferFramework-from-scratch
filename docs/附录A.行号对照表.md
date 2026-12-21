@@ -25,7 +25,7 @@
 | L418-429 | `decode` | id → 字节片段（剥空格 + `<0xXX>`） | `decode_bytes` |
 | L431-443 | `safe_printf` | 过滤不可打印字节 | `engine.safe_print` |
 | L445-450 | `str_lookup` | 片段 → id（bsearch） | `self._lookup` 字典 |
-| L452-571 | `encode` | 文本 → id 列表（第 3 章主角） | `Tokenizer.encode` |
+| L452-571 | `encode` | 文本 → id 列表（第 2 章主角） | `Tokenizer.encode` |
 | L577-588 | `ProbIndex`/`Sampler`（结构体） | 采样参数 + 随机状态 | `infer/sampler.py` |
 | L590-601 | `sample_argmax` | 贪心 | `sample_argmax` |
 | L603-614 | `sample_mult` | 全分布 CDF 采样 | `sample_mult` |

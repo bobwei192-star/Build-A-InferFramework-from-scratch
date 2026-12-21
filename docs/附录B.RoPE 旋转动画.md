@@ -170,6 +170,6 @@ pair 3: freq=0.001  pos=1 转角=0.06° pos=5 转角=0.29°
 - karpathy/llama2.c `run.c`（本地检出 commit 350e04f，2024-05-29）：L242 head_size、L266-270 频率与角度、L271 rotn、L274-277 相邻配对旋转。行号索引见[附录A](./附录A.行号对照表.md)。
 - RoPE 机制原始出处：arXiv 2104.09864（RoFormer），<https://arxiv.org/abs/2104.09864>。
 - 苏剑林博客（RoPE 原作者）：kexue.fm/archives/8265 与 archives/8130，链接核对日期 2026-12-19。
-- stories260K/stories15M 的 dim、n_heads、head_size：文件头实测（复算方法见第二章 2.3 节）。
+- stories260K/stories15M 的 dim、n_heads、head_size：文件头实测（复算方法见第三章 3.3 节）。
 
 **交付说明：**钟面、秒针/分针/年针是教学类比，不是机制本身；机制以 run.c 代码与 arXiv 2104.09864 为准。"点积 = cos(Δ×频率)"在单位向量假设下严格成立，真实模型需乘向量长度——已写进"边界"。

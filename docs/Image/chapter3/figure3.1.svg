@@ -1,64 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 600" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">
-  <rect width="920" height="600" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" font-family="'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="920" height="560" fill="#ffffff"/>
   <defs>
-    <marker id="arr4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+    <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0,0 L10,5 L0,10 z" fill="#555"/>
     </marker>
   </defs>
 
-  <text x="460" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a1a">encode 流水线："Hello world" 如何变成 7 个整数</text>
-  <text x="460" y="56" text-anchor="middle" font-size="13" fill="#666">tok512 词表 · 逐步实测（2026-12-17），数字可自行复现</text>
+  <text x="460" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1a1a1a">stories260K.bin 的字节地图（全部实测）</text>
+  <text x="460" y="56" text-anchor="middle" font-size="13" fill="#666">整个文件就是 7 个整数 + 一长串 float32 小数（条带高度不按比例，注释列才是真实数字）</text>
 
-  <!-- 左：五个步骤 -->
-  <rect x="40" y="86" width="180" height="56" rx="8" fill="#fff8e1" stroke="#f0ad4e" stroke-width="2"/>
-  <text x="130" y="110" text-anchor="middle" font-size="14" font-weight="bold" fill="#8a6d3b">① 加 BOS</text>
-  <text x="130" y="130" text-anchor="middle" font-size="12" fill="#666">文档固定以 id=1 开头</text>
+  <!-- 左：字节条带 -->
+  <rect x="60" y="80" width="300" height="30" fill="#fff3cd" stroke="#c9a227"/>
+  <text x="210" y="100" text-anchor="middle" font-size="13" fill="#6b5b1e">文件头 28 字节</text>
 
-  <rect x="40" y="158" width="180" height="56" rx="8" fill="#fce4ec" stroke="#c2185b" stroke-width="2"/>
-  <text x="130" y="182" text-anchor="middle" font-size="14" font-weight="bold" fill="#8e2a52">② 加 dummy prefix</text>
-  <text x="130" y="202" text-anchor="middle" font-size="12" fill="#666">非空文本先补一个空格 token</text>
+  <rect x="60" y="110" width="300" height="66" fill="#fce4ec" stroke="#c2185b"/>
+  <text x="210" y="138" text-anchor="middle" font-size="13" fill="#8e2a52">词嵌入矩阵</text>
+  <text x="210" y="158" text-anchor="middle" font-size="12" fill="#8e2a52">131,072 字节</text>
 
-  <rect x="40" y="230" width="180" height="72" rx="8" fill="#e8f0fe" stroke="#2a6496" stroke-width="2"/>
-  <text x="130" y="254" text-anchor="middle" font-size="14" font-weight="bold" fill="#2a6496">③ 逐码点查词表</text>
-  <text x="130" y="274" text-anchor="middle" font-size="12" fill="#666">查不到的字 → 每个字节</text>
-  <text x="130" y="292" text-anchor="middle" font-size="12" fill="#666">转成 &lt;0xXX&gt; token（值 +3）</text>
+  <rect x="60" y="176" width="300" height="84" fill="#e8f0fe" stroke="#2a6496"/>
+  <text x="210" y="204" text-anchor="middle" font-size="13" fill="#2a6496">5 层注意力（rms + wq/wk/wv/wo）</text>
+  <text x="210" y="224" text-anchor="middle" font-size="12" fill="#2a6496">247,040 字节</text>
+  <text x="210" y="242" text-anchor="middle" font-size="12" fill="#666">按权重类型分块，块内按层 0→4</text>
 
-  <rect x="40" y="318" width="180" height="72" rx="8" fill="#e8f5e9" stroke="#3d8b3d" stroke-width="2"/>
-  <text x="130" y="342" text-anchor="middle" font-size="14" font-weight="bold" fill="#3d8b3d">④ 贪心合并</text>
-  <text x="130" y="362" text-anchor="middle" font-size="12" fill="#666">每轮选"合并后得分最高"</text>
-  <text x="130" y="380" text-anchor="middle" font-size="12" fill="#666">的相邻对，直到无可合并</text>
+  <rect x="60" y="260" width="300" height="96" fill="#e8f5e9" stroke="#3d8b3d"/>
+  <text x="210" y="288" text-anchor="middle" font-size="13" fill="#3d8b3d">5 层前馈（rms + w1/w2/w3）</text>
+  <text x="210" y="308" text-anchor="middle" font-size="12" fill="#3d8b3d">661,760 字节</text>
+  <text x="210" y="326" text-anchor="middle" font-size="12" fill="#666">同样"分类型、块内按层"</text>
 
-  <rect x="40" y="406" width="180" height="56" rx="8" fill="#f3e5f5" stroke="#7b1fa2" stroke-width="2"/>
-  <text x="130" y="430" text-anchor="middle" font-size="14" font-weight="bold" fill="#7b1fa2">⑤ 输出 token id</text>
-  <text x="130" y="450" text-anchor="middle" font-size="12" fill="#666">交给引擎的就是这串整数</text>
+  <rect x="60" y="356" width="300" height="24" fill="#f3e5f5" stroke="#7b1fa2"/>
+  <text x="210" y="373" text-anchor="middle" font-size="12" fill="#7b1fa2">最终 rms 权重 256 字节</text>
 
-  <!-- 竖向箭头 -->
-  <line x1="130" y1="142" x2="130" y2="156" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
-  <line x1="130" y1="214" x2="130" y2="228" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
-  <line x1="130" y1="302" x2="130" y2="316" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
-  <line x1="130" y1="390" x2="130" y2="404" stroke="#555" stroke-width="2" marker-end="url(#arr4)"/>
+  <rect x="60" y="380" width="300" height="44" fill="#eceff1" stroke="#78909c" stroke-dasharray="4 3"/>
+  <text x="210" y="400" text-anchor="middle" font-size="12" fill="#546e7a">RoPE 预计算表占位 16,384 字节</text>
+  <text x="210" y="416" text-anchor="middle" font-size="12" fill="#c62828">引擎加载时直接跳过，从不读它</text>
 
-  <!-- 右：每步的数据 -->
-  <text x="260" y="110" font-size="13" fill="#333">[1]</text>
+  <line x1="60" y1="424" x2="360" y2="424" stroke="#555" stroke-width="2"/>
+  <text x="210" y="444" text-anchor="middle" font-size="12" fill="#555">文件结束（EOF）</text>
 
-  <text x="260" y="182" font-size="13" fill="#333">[1, ' ']　（空格的 id = 410）</text>
+  <!-- 右：注释列 -->
+  <text x="430" y="95" font-size="12" fill="#555">7 个 int32（小端）：dim=64, hidden=172,</text>
+  <text x="430" y="113" font-size="12" fill="#555">layers=5, heads=8, kv_heads=4, vocab=512, seq_len=512</text>
 
-  <text x="260" y="252" font-size="13" fill="#333">13 个片段：</text>
-  <text x="260" y="272" font-size="12.5" fill="#555">1(BOS), ' ', H, e, l, l, o, ' ', w, o, r, l, d</text>
-  <text x="260" y="292" font-size="12" fill="#888">对应 id：410, 440, 411, 421, 421, 414, 410, 424, 414, 420, 421, 418</text>
+  <text x="430" y="140" font-size="12" fill="#555">512 × 64 = 32,768 个 float32</text>
+  <text x="430" y="158" font-size="12" fill="#555">分类头与它共享同一块内存（见 2.3 节）</text>
 
-  <text x="260" y="340" font-size="12.5" fill="#3d8b3d">第1轮 ' '+'w' → ' w'（得分 -4.0）</text>
-  <text x="260" y="358" font-size="12.5" fill="#3d8b3d">第2轮 'o'+'r' → 'or'（-45.0）　第3轮 'l'+'l' → 'll'（-47.0）</text>
-  <text x="260" y="376" font-size="12.5" fill="#3d8b3d">第4轮 ' '+'H' → ' H'（-61.0）　第5轮 'l'+'d' → 'ld'（-82.0）</text>
-  <text x="260" y="394" font-size="12.5" fill="#3d8b3d">第6轮 ' H'+'e' → ' He'（-87.0）→ 没有可合并的对，停</text>
+  <text x="430" y="206" font-size="12" fill="#555">每层：64 + 4096 + 2048 + 2048 + 4096</text>
+  <text x="430" y="224" font-size="12" fill="#555">= 12,352 floats，× 5 层 = 61,760 floats</text>
 
-  <rect x="250" y="416" width="630" height="40" rx="6" fill="#f3e5f5" stroke="#7b1fa2"/>
-  <text x="265" y="441" font-size="14" font-weight="bold" fill="#7b1fa2">[1, 346, 306, 414, 263, 304, 341]  =  BOS + ' He' 'll' 'o' ' w' 'or' 'ld'</text>
+  <text x="430" y="290" font-size="12" fill="#555">每层：64 + 11008 + 11008 + 11008</text>
+  <text x="430" y="308" font-size="12" fill="#555">= 33,088 floats，× 5 层 = 165,440 floats</text>
+  <text x="430" y="326" font-size="12" fill="#555">hidden_dim=172 是唯一"手工调"出来的数</text>
 
-  <!-- 兜底说明 -->
-  <rect x="250" y="486" width="630" height="62" rx="6" fill="#eceff1" stroke="#78909c" stroke-dasharray="4 3"/>
-  <text x="265" y="510" font-size="12.5" fill="#546e7a">兜底路径实测：'😀' 不在词表 → UTF-8 字节 F0 9F 98 80 逐个 +3</text>
-  <text x="265" y="532" font-size="12.5" fill="#546e7a">→ [410, 243, 162, 155, 131]，后 4 个 token 的片段长这样：&lt;0xF0&gt;&lt;0x9F&gt;&lt;0x98&gt;&lt;0x80&gt;</text>
+  <text x="430" y="372" font-size="12" fill="#555">64 floats</text>
 
-  <text x="460" y="580" text-anchor="middle" font-size="12" fill="#888">示意图（教具）。步骤与 run.c encode（L452-571）一一对应；合并得分与 id 均为本机实测。得分是训练时学到的，推理时只查不改。</text>
+  <text x="430" y="402" font-size="12" fill="#555">cos 半张 + sin 半张 = 2 × 2048 floats</text>
+  <text x="430" y="420" font-size="12" fill="#555">run.c L137-138 的注释："skip what used to be…"</text>
+
+  <!-- 复算横幅 -->
+  <rect x="60" y="466" width="800" height="40" rx="6" fill="#fffde7" stroke="#c9a227"/>
+  <text x="460" y="492" text-anchor="middle" font-size="14" fill="#6b5b1e">复算：28 + (32,768 + 61,760 + 165,440 + 64 + 4,096) × 4 = 28 + 1,056,512 = 1,056,540 字节 —— 与 ls -l 实测一字不差</text>
+
+  <text x="460" y="532" text-anchor="middle" font-size="12" fill="#888">示意图（教具，块高不按真实比例）。块顺序与大小依据 run.c memory_map_weights（L111-140）与 export.py legacy_export（L91-123），2026-12-17 于本机实测复算。</text>
 </svg>
