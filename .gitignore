@@ -8,6 +8,7 @@ models/*.model
 __pycache__/
 *.pyc
 *.egg-info/
+.venv/
 
 # 测试和下载的临时产物
 stdout.txt
